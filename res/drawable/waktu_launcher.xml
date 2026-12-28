@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/waktu_background"/>
+    <foreground android:drawable="@drawable/waktu_emblem"/>
+    <monochrome android:drawable="@drawable/waktu_emblem"/>
+</adaptive-icon>
