@@ -49,3 +49,5 @@ for layout in Path("res/layout").glob("*.xml"):
                     node.set(key,value.replace("@drawable/","@drawable/"+mode+"_"))
         prefix = "" if mode=="auto" else mode+"_"
         tree.write(out/"layout"/(prefix+layout.name),encoding="unicode")
+        # A second layout ID forces a fresh inflate when a launcher reuses old views.
+        tree.write(out/"layout"/("reload_"+prefix+layout.name),encoding="unicode")

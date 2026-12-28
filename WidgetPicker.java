@@ -17,7 +17,7 @@ final class WidgetPicker {
  private final Main activity;
  private final FrameLayout sample;
  private final TextView summary;
- private final Button pin;
+ private final Button pin,save;
  private final float density;
  private int mode,target;
  private final TextView feedback;
@@ -32,22 +32,37 @@ final class WidgetPicker {
   return Widget.resolve(activity,id,installed.get(id));
  }
  private void apply(){
-  android.content.SharedPreferences.Editor edit=activity.getSharedPreferences("displayed",0).edit();
-  if(target>=0)edit.putInt(target+"/selected",mode);
-  edit.apply();
+  if(stale()){activity.recreate();return;}
+  if(target<0)return;
+  android.content.SharedPreferences history=activity.getSharedPreferences("displayed",0);
+  String key=target+"/";
+  history.edit().putInt(key+"selected",mode)
+    .putBoolean(key+"reload",!history.getBoolean(key+"reload",false)).apply();
   activity.showStatus();
   explain();
+  boolean fits=current(target)==mode;
+  Toast.makeText(activity,fits?"Tampilan "+names[mode]+" dikirim ke widget #"+target:
+    "Tersimpan. Perbesar widget ke "+sizes[mode]+".",Toast.LENGTH_LONG).show();
+  if(!fits)new android.app.AlertDialog.Builder(activity)
+    .setTitle("Butuh ruang "+sizes[mode])
+    .setMessage("Tekan lama widget di layar utama dan perbesar ke "+sizes[mode]+". Pilihan "+names[mode]+" akan muncul saat ruang cukup. Kamu juga bisa menambah widget baru.")
+    .setNegativeButton("Mengerti",null).setPositiveButton("Tambah baru",(dialog,which)->install()).show();
  }
  void explain(){
+  save.setEnabled(target>=0);
+  save.setText(target<0?"Pilih widget di atas":"Terapkan ke widget #"+target);
   if(target<0){
-   feedback.setText(installed.isEmpty()?"Tambahkan widget ke layar utama.":"Ketuk widget di layar utama untuk mengubahnya, atau pilih widget di atas.");
+   feedback.setText(installed.isEmpty()?"Belum ada widget di layar utama.":"Pilih widget di atas atau ketuk widget yang ingin diubah di layar utama.");
    return;
   }
   int actual=current(target);
-  String text=actual!=mode?"Pilihan tersimpan. Perbesar widget ke "+sizes[mode]+" di layar utama agar "+names[mode]+" muncul.":
-    "Widget #"+target+" memakai "+names[mode]+".";
-  if(installed.get(target)!=mode)text+=" Tekan lama untuk mengatur ruang di layar utama. Jika ukuran terkunci, tambahkan widget baru.";
-  feedback.setText(text);
+  if(mode!=chosen(target)){
+   feedback.setText("Pratinjau "+names[mode]+" · Tekan Terapkan untuk menyimpan.");
+  }else if(actual!=mode){
+   feedback.setText("Tersimpan. Perbesar widget ke "+sizes[mode]+" agar "+names[mode]+" muncul.");
+  }else{
+   feedback.setText("Pilihan aktif: "+names[mode]+". Tekan Terapkan untuk memuat ulang.");
+  }
  }
  private int dp(int n){return Math.round(density*n);}
 
@@ -65,7 +80,7 @@ final class WidgetPicker {
   java.util.Collections.sort(keys);
   if(keys.size()>1){
    java.util.List<String> labels=new java.util.ArrayList<>();
-   labels.add("Pratinjau saja");
+   labels.add("Pilih widget untuk diubah");
    for(int id:keys)labels.add("Widget #"+id+" · "+(installed.get(id)<0?"Lama":sizes[installed.get(id)])+" awal");
    selector.setAdapter(new ArrayAdapter<>(a,android.R.layout.simple_spinner_dropdown_item,labels));
    selector.setSelection(keys.indexOf(target)+1);
@@ -83,6 +98,16 @@ final class WidgetPicker {
   wallpaper.setCornerRadius(dp(18));
   sample.setBackground(wallpaper);
   parent.addView(sample,new LinearLayout.LayoutParams(-1,-2));
+  save=new Button(a);
+  save.setAllCaps(false);
+  save.setTextColor(0xffffffff);
+  save.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff085553));
+  save.setOnClickListener(view->apply());
+  if(installed.isEmpty())save.setVisibility(View.GONE);
+  parent.addView(save);
+  feedback=new TextView(a);
+  feedback.setTextColor(0xff135759);
+  parent.addView(feedback);
   a.note(parent,"Tema semua widget",18);
   RadioGroup themes=buttons(parent,new String[]{"Auto","Light","Dark"},Widget.theme(a));
   a.note(parent,"Auto mengikuti mode terang atau gelap HP. Pratinjau memakai contoh jadwal.",14);
@@ -90,9 +115,6 @@ final class WidgetPicker {
   pin.setAllCaps(false);
   pin.setOnClickListener(view->install());
   parent.addView(pin);
-  feedback=new TextView(a);
-  feedback.setTextColor(0xff135759);
-  parent.addView(feedback);
   explain();
   if(keys.size()>1)selector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
    public void onNothingSelected(AdapterView<?> view){}
@@ -111,12 +133,11 @@ final class WidgetPicker {
   choices.setOnCheckedChangeListener((group,id)->{
    int index=group.indexOfChild(group.findViewById(id));
    if(index<0)return;
-   boolean changed=mode!=index;
    mode=index;
    paint(group,index);
    AutoBlur.prefs(a).edit().putInt("picker",mode).apply();
    render();
-   if(changed)apply();
+   explain();
   });
   themes.setOnCheckedChangeListener((group,id)->{
    int index=group.indexOfChild(group.findViewById(id));
@@ -184,7 +205,7 @@ final class WidgetPicker {
  void render(){
   boolean mini=mode==SizePolicy.MINI;
   summary.setText(sizes[mode]+"  ·  "+details[mode]);
-  pin.setText("Tambahkan "+names[mode]+" "+sizes[mode]);
+  pin.setText("Tambah widget baru · "+names[mode]+" "+sizes[mode]);
   sample.removeAllViews();
   View card=activity.getLayoutInflater().inflate(Widget.layouts[Widget.theme(activity)][mode],sample,false);
   int height=dp(SizePolicy.height(mode));

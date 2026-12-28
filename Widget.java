@@ -16,6 +16,11 @@ public class Widget extends AppWidgetProvider {
   {R.layout.light_next_only,R.layout.light_timetable,R.layout.light_medium,R.layout.light_card,R.layout.light_mini},
   {R.layout.dark_next_only,R.layout.dark_timetable,R.layout.dark_medium,R.layout.dark_card,R.layout.dark_mini}
  };
+ static final int[][] reloadLayouts={
+  {R.layout.reload_next_only,R.layout.reload_timetable,R.layout.reload_medium,R.layout.reload_card,R.layout.reload_mini},
+  {R.layout.reload_light_next_only,R.layout.reload_light_timetable,R.layout.reload_light_medium,R.layout.reload_light_card,R.layout.reload_light_mini},
+  {R.layout.reload_dark_next_only,R.layout.reload_dark_timetable,R.layout.reload_dark_medium,R.layout.reload_dark_card,R.layout.reload_dark_mini}
+ };
  static int theme(Context c){
   int value=AutoBlur.prefs(c).getInt("appearance",0);
   return value>=0&&value<layouts.length?value:0;
@@ -145,8 +150,8 @@ public class Widget extends AppWidgetProvider {
    int widget=entry.getKey();
    int mode=resolve(c,widget,entry.getValue());
    boolean mini=mode==SizePolicy.MINI;
-   int layout=layouts[theme][mode];
    String key=widget+"/";
+   int layout=(history.getBoolean(key+"reload",false)?reloadLayouts:layouts)[theme][mode];
    boolean sameLayout=history.getInt(key+"layout",0)==layout;
    PhaseChange change=new PhaseChange(history.getInt(key+"phase",-1),phase,
      history.getInt(key+"highlight",-1),highlight,
@@ -227,7 +232,7 @@ public class Widget extends AppWidgetProvider {
    int[] removed=intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS);
    if(removed!=null){
     SharedPreferences.Editor e=c.getSharedPreferences("displayed",0).edit();
-    for(int id:removed)for(String name:new String[]{"layout","phase","slot","highlight","motion","selected"})e.remove(id+"/"+name);
+    for(int id:removed)for(String name:new String[]{"layout","phase","slot","highlight","motion","selected","reload"})e.remove(id+"/"+name);
     e.apply();
    }
   }

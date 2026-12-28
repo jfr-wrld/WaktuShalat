@@ -9,6 +9,9 @@ with ZipFile('out/Waktu.apk') as apk:
         for prefix,ink in [('', '@color/ink'),('light_','#15191C'),('dark_','#FFFFFF')]:
             file='res/layout/'+prefix+name+'.xml'
             assert file in apk.namelist()
+            duplicate='res/layout/reload_'+prefix+name+'.xml'
+            assert duplicate in apk.namelist()
+            assert (folder/'layout'/('reload_'+prefix+name+'.xml')).read_bytes()==(folder/'layout'/(prefix+name+'.xml')).read_bytes()
             tree=ET.parse(folder/'layout'/(prefix+name+'.xml'))
             ids={node.get(ns+'id','').split('/')[-1] for node in tree.iter()}
             assert 'card' in ids
