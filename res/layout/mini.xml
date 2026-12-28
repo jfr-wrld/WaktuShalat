@@ -1,0 +1,21 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:id="@+id/card" android:layout_gravity="center">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+      <ImageView android:id="@+id/blurLeft" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+      <FrameLayout android:id="@+id/sky" android:background="@drawable/panel" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="216">
+            <ImageView android:id="@+id/skyArt" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+            <ImageView android:id="@+id/skyExit" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+          </FrameLayout>
+          <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="128" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="bottom" android:orientation="vertical" android:paddingHorizontal="19dp" android:paddingBottom="11dp" android:gravity="bottom">
+          <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="46" />
+          <TextView android:id="@+id/title" android:text="Atur lokasi" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center_vertical" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="21sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:layout_weight="21" />
+          <TextView android:id="@+id/hour" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center_vertical" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="35sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:layout_weight="33" />
+        </LinearLayout>
+      </FrameLayout>
+    </FrameLayout>
+  </LinearLayout>
+</FrameLayout>

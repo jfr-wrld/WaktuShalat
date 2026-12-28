@@ -1,0 +1,49 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:id="@+id/card" android:layout_gravity="center">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="0dp" android:layout_weight="0">
+      <ImageView android:id="@+id/blurBottom" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+      <LinearLayout android:background="@drawable/ribbon" android:paddingHorizontal="5dp" android:paddingVertical="3dp" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:id="@+id/c0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:paddingVertical="2dp">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <ImageView android:layout_width="34dp" android:layout_height="match_parent" android:src="@drawable/glyph0" android:scaleType="fitCenter" android:id="@+id/symbol0" android:layout_gravity="center" />
+            <ImageView android:id="@+id/skyTiny0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+          </FrameLayout>
+          <TextView android:id="@+id/name0" android:text="Subuh" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="32" />
+          <TextView android:id="@+id/p0" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="34" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:paddingVertical="2dp">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <ImageView android:layout_width="34dp" android:layout_height="match_parent" android:src="@drawable/glyph1" android:scaleType="fitCenter" android:id="@+id/symbol1" android:layout_gravity="center" />
+            <ImageView android:id="@+id/skyTiny1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+          </FrameLayout>
+          <TextView android:id="@+id/name1" android:text="Zuhur" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="32" />
+          <TextView android:id="@+id/p1" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="34" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:paddingVertical="2dp">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <ImageView android:layout_width="34dp" android:layout_height="match_parent" android:src="@drawable/glyph2" android:scaleType="fitCenter" android:id="@+id/symbol2" android:layout_gravity="center" />
+            <ImageView android:id="@+id/skyTiny2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+          </FrameLayout>
+          <TextView android:id="@+id/name2" android:text="Asar" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="32" />
+          <TextView android:id="@+id/p2" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="34" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:paddingVertical="2dp">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <ImageView android:layout_width="34dp" android:layout_height="match_parent" android:src="@drawable/glyph3" android:scaleType="fitCenter" android:id="@+id/symbol3" android:layout_gravity="center" />
+            <ImageView android:id="@+id/skyTiny3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+          </FrameLayout>
+          <TextView android:id="@+id/name3" android:text="Magrib" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="32" />
+          <TextView android:id="@+id/p3" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="34" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:paddingVertical="2dp">
+          <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <ImageView android:layout_width="34dp" android:layout_height="match_parent" android:src="@drawable/glyph4" android:scaleType="fitCenter" android:id="@+id/symbol4" android:layout_gravity="center" />
+            <ImageView android:id="@+id/skyTiny4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+          </FrameLayout>
+          <TextView android:id="@+id/name4" android:text="Isya" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="32" />
+          <TextView android:id="@+id/p4" android:text="--:--" android:layout_width="match_parent" android:layout_height="0dp" android:textColor="#FFFFFF" android:shadowColor="#90000000" android:shadowRadius="3" android:shadowDy="1" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:textAlignment="center" android:layout_weight="34" />
+        </LinearLayout>
+      </LinearLayout>
+    </FrameLayout>
+  </LinearLayout>
+</FrameLayout>
