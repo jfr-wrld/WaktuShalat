@@ -11,6 +11,8 @@ import static android.Manifest.permission.*;
 
 public class Main extends Activity {
  Updates updates;
+ WidgetPicker picker;
+ boolean needsAlarm;
  TextView status,glassStatus;
  CancellationSignal signal;
  void add(LinearLayout box,String text, Runnable action){
@@ -43,7 +45,15 @@ public class Main extends Activity {
   status.setTextSize(17);
   status.setTextColor(0xff12635c);
   box.addView(status);
-  WidgetPicker picker=new WidgetPicker(this,box);
+  picker=new WidgetPicker(this,box);
+  needsAlarm=Build.VERSION.SDK_INT>=31&&!getSystemService(AlarmManager.class).canScheduleExactAlarms();
+  if(needsAlarm){
+   note(box,"Tanpa izin Alarm & pengingat, pergantian waktu salat bisa terlambat saat HP tidur.",14);
+   add(box,"Izinkan pergantian tepat waktu",()->{
+    try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}
+    catch(ActivityNotFoundException|SecurityException e){Toast.makeText(this,"Buka Pengaturan → Akses khusus → Alarm & pengingat",Toast.LENGTH_LONG).show();}
+   });
+  }
   updates=new Updates(this,box);
   note(box,"Jadwal dihitung di HP. Nama desa dicari lewat layanan Android yang dapat mengirim lokasi ke penyedia layanan. Posisi terakhir dan nama desa disimpan di HP.",16);
   add(box,"Perbarui lokasi",()->{
@@ -131,6 +141,8 @@ public class Main extends Activity {
  }
  @Override public void onResume(){
   super.onResume();
+  if(picker.stale()||needsAlarm!=(Build.VERSION.SDK_INT>=31&&!getSystemService(AlarmManager.class).canScheduleExactAlarms())){recreate();return;}
+  picker.explain();
   updates.resume();
   Widget.track(this);
   refresh();

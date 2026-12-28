@@ -7,6 +7,10 @@ final class Solar {
   while(index<times.length&&minute>=times[index])index++;
   return index;
  }
+ static int tick(int[] times,int minute){
+  int index=next(times,minute);
+  return index==times.length?1440:times[index];
+ }
  static double angle(double altitude,double lat,double dec){
   return 4*toDegrees(acos((sin(toRadians(altitude))-sin(lat)*sin(dec))/(cos(lat)*cos(dec))));
  }

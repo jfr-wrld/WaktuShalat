@@ -26,6 +26,20 @@ for theme,(ink,shadow) in palette.items():
 for layout in Path("res/layout").glob("*.xml"):
     for mode in ["auto","light","dark"]:
         tree = ET.parse(layout)
+        # Static imagery survives launcher animation failure or reapplication.
+        for parent in list(tree.iter()):
+            for item in list(parent):
+                if item.get(ns+"id")=="@+id/skyArt":
+                    base=ET.Element("ImageView",dict(item.attrib))
+                    base.set(ns+"id","@+id/skyBase")
+                    parent.insert(list(parent).index(item),base)
+                src=item.get(ns+"src","")
+                if src.startswith("@drawable/glyph"):
+                    item.set(ns+"id","@+id/symbol"+src[-1])
+                    if layout.name=="timetable.xml":
+                        parent.remove(item)
+                        parent.append(item)
+                        parent[0].set(ns+"alpha","0.65")
         ink,shadow=palette.get(mode,("@color/ink","@color/shade"))
         for node in tree.iter():
             for key,value in node.attrib.items():

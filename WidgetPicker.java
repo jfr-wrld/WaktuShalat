@@ -19,7 +19,36 @@ final class WidgetPicker {
  private final TextView summary;
  private final Button pin;
  private final float density;
- private int mode;
+ private int mode,target;
+ private final TextView feedback;
+ private final java.util.Map<Integer,Integer> installed;
+ boolean stale(){
+  return !installed.equals(Widget.installed(activity));
+ }
+ private int chosen(int id){
+  return activity.getSharedPreferences("displayed",0).getInt(id+"/selected",current(id));
+ }
+ private int current(int id){
+  return Widget.resolve(activity,id,installed.get(id));
+ }
+ private void apply(){
+  android.content.SharedPreferences.Editor edit=activity.getSharedPreferences("displayed",0).edit();
+  if(target>=0)edit.putInt(target+"/selected",mode);
+  edit.apply();
+  activity.showStatus();
+  explain();
+ }
+ void explain(){
+  if(target<0){
+   feedback.setText(installed.isEmpty()?"Tambahkan widget ke layar utama.":"Ketuk widget di layar utama untuk mengubahnya, atau pilih widget di atas.");
+   return;
+  }
+  int actual=current(target);
+  String text=actual!=mode?"Pilihan tersimpan. Perbesar widget ke "+sizes[mode]+" di layar utama agar "+names[mode]+" muncul.":
+    "Widget #"+target+" memakai "+names[mode]+".";
+  if(installed.get(target)!=mode)text+=" Tekan lama untuk mengatur ruang di layar utama. Jika ukuran terkunci, tambahkan widget baru.";
+  feedback.setText(text);
+ }
  private int dp(int n){return Math.round(density*n);}
 
  WidgetPicker(Main a,LinearLayout parent){
@@ -27,6 +56,21 @@ final class WidgetPicker {
   density=a.getResources().getDisplayMetrics().density;
   mode=SizePolicy.fit(AutoBlur.prefs(a).getInt("picker",AutoBlur.prefs(a).getInt("style",SizePolicy.MEDIUM)),0);
   a.note(parent,"Tampilan widget",21);
+  installed=Widget.installed(a);
+  target=a.getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1);
+  if(!installed.containsKey(target))target=installed.size()==1?installed.keySet().iterator().next():-1;
+  if(target>=0)mode=chosen(target);
+  Spinner selector=new Spinner(a);
+  java.util.List<Integer> keys=new java.util.ArrayList<>(installed.keySet());
+  java.util.Collections.sort(keys);
+  if(keys.size()>1){
+   java.util.List<String> labels=new java.util.ArrayList<>();
+   labels.add("Pratinjau saja");
+   for(int id:keys)labels.add("Widget #"+id+" · "+(installed.get(id)<0?"Lama":sizes[installed.get(id)])+" awal");
+   selector.setAdapter(new ArrayAdapter<>(a,android.R.layout.simple_spinner_dropdown_item,labels));
+   selector.setSelection(keys.indexOf(target)+1);
+   parent.addView(selector);
+  }
   RadioGroup choices=buttons(parent,names,mode);
   summary=new TextView(a);
   summary.setTextColor(0xff135759);
@@ -46,17 +90,33 @@ final class WidgetPicker {
   pin.setAllCaps(false);
   pin.setOnClickListener(view->install());
   parent.addView(pin);
-  boolean legacy=AppWidgetManager.getInstance(a).getAppWidgetIds(Widget.provider(a,-1)).length>0;
-  if(legacy)a.note(parent,"Widget lama masih memakai ruang sebelumnya. Tekan lama widget lama di layar utama, pilih Hapus dari layar utama, lalu tambahkan ukuran baru di sini.",15);
-  else a.note(parent,"Setiap pilihan dipasang terpisah. Untuk berganti ukuran, hapus widget sebelumnya dari layar utama lalu tambahkan pilihan baru.",14);
+  feedback=new TextView(a);
+  feedback.setTextColor(0xff135759);
+  parent.addView(feedback);
+  explain();
+  if(keys.size()>1)selector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+   public void onNothingSelected(AdapterView<?> view){}
+   public void onItemSelected(AdapterView<?> view,View item,int index,long row){
+    int selected=index==0?-1:keys.get(index-1);
+    if(selected==target)return;
+    target=selected;
+    if(target>=0){
+     mode=chosen(target);
+     choices.check(choices.getChildAt(mode).getId());
+    }
+    explain();
+   }
+  });
   render();
   choices.setOnCheckedChangeListener((group,id)->{
    int index=group.indexOfChild(group.findViewById(id));
    if(index<0)return;
+   boolean changed=mode!=index;
    mode=index;
    paint(group,index);
    AutoBlur.prefs(a).edit().putInt("picker",mode).apply();
    render();
+   if(changed)apply();
   });
   themes.setOnCheckedChangeListener((group,id)->{
    int index=group.indexOfChild(group.findViewById(id));
@@ -131,7 +191,7 @@ final class WidgetPicker {
   sample.addView(card,new FrameLayout.LayoutParams(mini?height:-1,height,Gravity.CENTER));
   boolean animate=AutoBlur.prefs(activity).getBoolean("motion",true)&&android.animation.ValueAnimator.areAnimatorsEnabled();
   if(mode==SizePolicy.TIMES&&animate){
-   card.findViewById(Widget.symbols[2]).setVisibility(View.INVISIBLE);
+   // Keep the prayer icon above the sky, matching the home screen.
    showSky(card.findViewById(Widget.tiny[2]),true);
   }
   if(mode!=SizePolicy.TIMES){

@@ -13,7 +13,7 @@ with ZipFile('out/Waktu.apk') as apk:
             ids={node.get(ns+'id','').split('/')[-1] for node in tree.iter()}
             assert 'card' in ids
             if name!='timetable':
-                assert {'title','hour','skyArt','skyExit','blurLeft'} <= ids
+                assert {'title','hour','skyBase','skyArt','skyExit','blurLeft'} <= ids
                 if name!='mini':assert {'info','timer'} <= ids
             assert not list(tree.iter('ViewFlipper'))
             if name=='timetable':assert {'skyTiny'+str(i) for i in range(5)}<=ids
@@ -21,6 +21,10 @@ with ZipFile('out/Waktu.apk') as apk:
             if name=='card':assert {'date','blurRight'} <= ids
             if name not in ['mini','next_only']:
                 assert {'blurBottom',*[f'{p}{i}' for p in ['p','c'] for i in range(5)]} <= ids
+                assert {f'symbol{i}' for i in range(5)}<=ids
+            if name=='timetable':
+                for i in range(5):
+                    assert any([v.get(ns+'id') for v in group]==[f'@+id/skyTiny{i}',f'@+id/symbol{i}'] for group in tree.iter('FrameLayout'))
             for node in tree.iter():
                 assert ns+'typeface' not in node.attrib and ns+'fontFamily' not in node.attrib
                 if ns+'textColor' in node.attrib:assert node.get(ns+'textColor')==ink
@@ -48,6 +52,6 @@ with ZipFile("out/Waktu.apk") as apk:
         assert xml.get(ns+"targetCellWidth")==str(w)
         assert xml.get(ns+"targetCellHeight")==str(h)
         assert xml.get(ns+"initialLayout")=="@layout/"+layout
-        assert xml.get(ns+"resizeMode")=="none"
+        assert xml.get(ns+"resizeMode")=="horizontal|vertical"
 assert ET.parse(folder/"xml/widget.xml").getroot().get(ns+"widgetFeatures")=="hide_from_picker"
 print("Five independent widget sizes and legacy entry verified")

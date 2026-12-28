@@ -5,6 +5,15 @@ class Test {
   if(!Release.newer("v1.10","1.9")||!Release.newer("1.9.1","1.9")||Release.newer("1.9.0","1.9")||Release.newer("v1.8.3","1.9"))throw new AssertionError();
   String url="https://github.com/jfr-wrld/WaktuShalat/releases/download/v1.10/Waktu-1.10.apk";
   if(!Release.asset("v1.10","Waktu-1.10.apk",url)||Release.asset("v1.10","Waktu-1.10.apk",url.replace("github.com","example.org")))throw new AssertionError();
+  for(int provider=-1;provider<=4;provider++){
+   for(int selected=0;selected<=4;selected++){
+    if(SizePolicy.resolve(provider,selected,342,258)!=selected)throw new AssertionError();
+    if(SizePolicy.resolve(provider,selected,164,164)!=SizePolicy.MINI)throw new AssertionError();
+   }
+   if(provider>=0&&SizePolicy.resolve(provider,-1,0,0)!=provider)throw new AssertionError();
+  }
+  if(SizePolicy.resolve(0,1,342,64)!=1||SizePolicy.resolve(1,0,342,64)!=0)throw new AssertionError();
+  if(SizePolicy.resolve(1,2,342,64)!=1||SizePolicy.resolve(1,2,342,144)!=2)throw new AssertionError();
   for(int from=0;from<5;from++){
    int to=(from+1)%5;
    PhaseChange step=new PhaseChange(from,to,from,to==0?-1:to,true);
@@ -60,6 +69,7 @@ class Test {
    int[] b=Solar.times(day.plusDays(j),zone,-6.2,106.8);
    if(Solar.next(b,0)!=0||Solar.next(b,1439)!=5)throw new AssertionError();
    for(int i=0;i<5;i++){
+    if(Solar.tick(b,b[i]-1)!=b[i]||Solar.tick(b,b[i])!=(i<4?b[i+1]:1440))throw new AssertionError();
     if(Solar.next(b,b[i]-1)!=i||Solar.next(b,b[i])!=i+1)throw new AssertionError();
    }
    for(int i=1;i<5;i++)if(b[i]<=b[i-1])throw new AssertionError();

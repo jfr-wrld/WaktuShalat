@@ -10,6 +10,15 @@ final class SizePolicy {
   if(height<178 && choice==FULL)return MEDIUM;
   return choice;
  }
+ static int resolve(int provider,int requested,int width,int height){
+  int original=provider<0?fit(height>=178?FULL:MEDIUM,height):provider;
+  if(requested<0||requested>MINI)requested=original;
+  boolean narrow=width>0?width<220:original==MINI;
+  int space=height>0?height:height(original);
+  if(narrow)return MINI;
+  if(space<104&&requested>=MEDIUM)return original==TIMES?TIMES:NEXT;
+  return fit(requested,space);
+ }
  static int height(int mode){
   return new int[]{64,70,144,258,164}[mode];
  }

@@ -24,6 +24,10 @@ public class Widget extends AppWidgetProvider {
  static final int[] cells={R.id.c0,R.id.c1,R.id.c2,R.id.c3,R.id.c4};
  static final int[] stills={R.drawable.still0,R.drawable.still1,R.drawable.still2,R.drawable.still3,R.drawable.still4};
  static final int[] exits={R.drawable.exit_sky0,R.drawable.exit_sky1,R.drawable.exit_sky2,R.drawable.exit_sky3,R.drawable.exit_sky4};
+ static final int[][] glyphs={
+  {R.drawable.glyph0,R.drawable.glyph1,R.drawable.glyph2,R.drawable.glyph3,R.drawable.glyph4},
+  {R.drawable.light_glyph0,R.drawable.light_glyph1,R.drawable.light_glyph2,R.drawable.light_glyph3,R.drawable.light_glyph4}
+ };
  static final int[] symbols={R.id.symbol0,R.id.symbol1,R.id.symbol2,R.id.symbol3,R.id.symbol4};
  static final int[] tiny={R.id.skyTiny0,R.id.skyTiny1,R.id.skyTiny2,R.id.skyTiny3,R.id.skyTiny4};
  static final int[] skies={R.drawable.sky_motion0,R.drawable.sky_motion1,R.drawable.sky_motion2,R.drawable.sky_motion3,R.drawable.sky_motion4};
@@ -41,6 +45,15 @@ public class Widget extends AppWidgetProvider {
    for(int id:manager.getAppWidgetIds(provider(c,mode)))result.put(id,mode);
   }
   return result;
+ }
+ static int resolve(Context c,int id,int provider){
+  android.os.Bundle opts=AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
+  int width=opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+  int height=opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+  int selected=c.getSharedPreferences("displayed",0).getInt(id+"/selected",-1);
+  if(provider<0&&selected<0&&height>0&&height<104)
+   selected=AutoBlur.prefs(c).getInt("style",SizePolicy.NEXT);
+  return SizePolicy.resolve(provider,selected,width,height);
  }
  static boolean hasWidgets(Context c){
   AppWidgetManager manager=AppWidgetManager.getInstance(c);
@@ -122,7 +135,7 @@ public class Widget extends AppWidgetProvider {
    }
   }
   AppWidgetManager manager=AppWidgetManager.getInstance(c);
-  int choice=AutoBlur.prefs(c).getInt("style",SizePolicy.MEDIUM);
+
   java.util.Map<Integer,Integer> active=installed(c);
   int theme=theme(c);
   SharedPreferences history=c.getSharedPreferences("displayed",0);
@@ -130,13 +143,7 @@ public class Widget extends AppWidgetProvider {
   int highlight=times!=null&&minute<times[4]?phase:-1;
   for(java.util.Map.Entry<Integer,Integer> entry:active.entrySet()){
    int widget=entry.getKey();
-   int mode=entry.getValue();
-   if(mode<0){
-    android.os.Bundle opts=manager.getAppWidgetOptions(widget);
-    boolean landscape=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-    int height=opts.getInt(landscape?AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT:AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-    mode=SizePolicy.fit(height>=178?SizePolicy.FULL:height>=104?SizePolicy.MEDIUM:choice,height);
-   }
+   int mode=resolve(c,widget,entry.getValue());
    boolean mini=mode==SizePolicy.MINI;
    int layout=layouts[theme][mode];
    String key=widget+"/";
@@ -145,12 +152,26 @@ public class Widget extends AppWidgetProvider {
      history.getInt(key+"highlight",-1),highlight,
      motion&&sameLayout&&history.getBoolean(key+"motion",false));
    RemoteViews v=new RemoteViews(c.getPackageName(),layout);
+   // Center a compact choice until the user resizes the launcher slot.
+   if(android.os.Build.VERSION.SDK_INT>=31){
+    android.os.Bundle bounds=manager.getAppWidgetOptions(widget);
+    int h=bounds.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+    int w=bounds.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+    int dp=android.util.TypedValue.COMPLEX_UNIT_DIP;
+    v.setViewLayoutHeight(R.id.card,h>SizePolicy.height(mode)+36?SizePolicy.height(mode):-1,h>SizePolicy.height(mode)+36?dp:android.util.TypedValue.COMPLEX_UNIT_PX);
+    v.setViewLayoutWidth(R.id.card,mini&&w>=220?164:-1,mini&&w>=220?dp:android.util.TypedValue.COMPLEX_UNIT_PX);
+   }
    Backdrop.apply(c,v,mode);
    if(!mini&&mode!=SizePolicy.NEXT){
+    boolean light=theme==1||(theme==0&&(c.getResources().getConfiguration().uiMode&
+      android.content.res.Configuration.UI_MODE_NIGHT_MASK)!=android.content.res.Configuration.UI_MODE_NIGHT_YES);
     for(int i=0;i<5;i++){
+     // Keep an independent bitmap above the animated layer, even on host reapply.
+     v.setViewVisibility(symbols[i],android.view.View.VISIBLE);
+     v.setImageViewBitmap(symbols[i],android.graphics.BitmapFactory.decodeResource(c.getResources(),glyphs[light?1:0][i]));
      if(mode==SizePolicy.TIMES){
       boolean sky=motion&&phase==i;
-      v.setViewVisibility(symbols[i],sky?android.view.View.INVISIBLE:android.view.View.VISIBLE);
+
       v.setImageViewResource(tiny[i],sky?skies[i]:0);
      }
      v.setTextViewText(ids[i],times==null?"--:--":clock(times[i]));
@@ -161,7 +182,8 @@ public class Widget extends AppWidgetProvider {
     }
    }
    if(mode!=SizePolicy.TIMES){
-    v.setImageViewResource(R.id.skyArt,phase<0?0:(motion?skies[phase]:stills[phase]));
+    v.setImageViewResource(R.id.skyBase,phase<0?R.drawable.glyph0:stills[phase]);
+    v.setImageViewResource(R.id.skyArt,phase>=0&&motion?skies[phase]:0);
     v.setImageViewResource(R.id.skyExit,change.swap?exits[change.outgoing]:0);
     v.setTextViewText(R.id.title,heading);
     v.setTextViewText(R.id.hour,hour);
@@ -173,7 +195,7 @@ public class Widget extends AppWidgetProvider {
     v.setViewVisibility(R.id.timer,timerBase>=0?android.view.View.VISIBLE:android.view.View.GONE);
    }
    if(mode==SizePolicy.FULL)v.setTextViewText(R.id.date,calendar);
-   v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,0,new Intent(c,Main.class),PendingIntent.FLAG_IMMUTABLE));
+   v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,widget,new Intent(c,Main.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widget),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
    manager.updateAppWidget(widget,v);
    if(change.swap||change.fade)transitionUntil=android.os.SystemClock.uptimeMillis()+PhaseChange.DURATION_MS+100;
    history.edit().putInt(key+"layout",layout).putInt(key+"phase",phase)
@@ -182,12 +204,17 @@ public class Widget extends AppWidgetProvider {
   }
   AlarmManager alarm=c.getSystemService(AlarmManager.class);
   PendingIntent tick=PendingIntent.getBroadcast(c,2,new Intent(c,Widget.class).setAction("id.waktu.TICK"),PendingIntent.FLAG_IMMUTABLE);
-  alarm.cancel(tick);
   if(times!=null&&!active.isEmpty()){
-   int target=1440;
-   for(int t:times)if(t>minute){target=t;break;}
-   alarm.set(AlarmManager.RTC,date.atStartOfDay().plusMinutes(target).atZone(now.getZone()).toInstant().toEpochMilli(),tick);
-  }
+   long when=date.atStartOfDay().plusMinutes(Solar.tick(times,minute)).atZone(now.getZone()).toInstant().toEpochMilli();
+   boolean exact=false;
+   try{
+    if(android.os.Build.VERSION.SDK_INT<31||alarm.canScheduleExactAlarms()){
+     alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,tick);
+     exact=true;
+    }
+   }catch(SecurityException revoked){ /* The user can revoke special access at any time. */ }
+   if(!exact)alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,tick);
+  }else alarm.cancel(tick);
   return title+"\n"+(stamp==0?"":p.getString("village","Desa belum diketahui")+"\n")+info;
  }
  @SuppressWarnings("deprecation")
@@ -200,7 +227,7 @@ public class Widget extends AppWidgetProvider {
    int[] removed=intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS);
    if(removed!=null){
     SharedPreferences.Editor e=c.getSharedPreferences("displayed",0).edit();
-    for(int id:removed)for(String name:new String[]{"layout","phase","slot","highlight","motion"})e.remove(id+"/"+name);
+    for(int id:removed)for(String name:new String[]{"layout","phase","slot","highlight","motion","selected"})e.remove(id+"/"+name);
     e.apply();
    }
   }
