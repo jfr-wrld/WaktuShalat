@@ -35,7 +35,15 @@ public class Widget extends AppWidgetProvider {
  };
  static final int[] symbols={R.id.symbol0,R.id.symbol1,R.id.symbol2,R.id.symbol3,R.id.symbol4};
  static final int[] tiny={R.id.skyTiny0,R.id.skyTiny1,R.id.skyTiny2,R.id.skyTiny3,R.id.skyTiny4};
- static final int[] skies={R.drawable.sky_motion0,R.drawable.sky_motion1,R.drawable.sky_motion2,R.drawable.sky_motion3,R.drawable.sky_motion4};
+ static final int[] smallSky={R.layout.play_small_0,R.layout.play_small_1,R.layout.play_small_2,R.layout.play_small_3,R.layout.play_small_4};
+ static final int[] wideSky={R.layout.play_wide_0,R.layout.play_wide_1,R.layout.play_wide_2,R.layout.play_wide_3,R.layout.play_wide_4};
+ static int skyLayout(int mode,int phase){
+  return (mode==SizePolicy.FULL||mode==SizePolicy.MINI?wideSky:smallSky)[phase];
+ }
+ static void sky(Context c,RemoteViews views,int slot,int mode,int phase){
+  views.removeAllViews(slot);
+  if(phase>=0)views.addView(slot,new RemoteViews(c.getPackageName(),skyLayout(mode,phase)));
+ }
  static final String[] names={"Subuh","Zuhur","Asar","Magrib","Isya"};
  static boolean allowed(Context c,String p){return c.checkSelfPermission(p)==0;}
  // Indices match SizePolicy. Keep Widget.class for installations made before 1.8.2.
@@ -97,7 +105,8 @@ public class Widget extends AppWidgetProvider {
    return h.get(java.time.temporal.ChronoField.DAY_OF_MONTH)+" "+months[h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]+" "+h.get(java.time.temporal.ChronoField.YEAR)+" H";
   }catch(DateTimeException ex){return date.toString();}
  }
- static String draw(Context c){
+ static String draw(Context c){return draw(c,AppWidgetManager.INVALID_APPWIDGET_ID);}
+ static String draw(Context c,int onlyId){
   SharedPreferences p=c.getSharedPreferences("position",0);
   LocationManager lm=c.getSystemService(LocationManager.class);
   if(!allowed(c,ACCESS_COARSE_LOCATION))p.edit().clear().apply();
@@ -148,6 +157,7 @@ public class Widget extends AppWidgetProvider {
   int highlight=times!=null&&minute<times[4]?phase:-1;
   for(java.util.Map.Entry<Integer,Integer> entry:active.entrySet()){
    int widget=entry.getKey();
+   if(onlyId!=AppWidgetManager.INVALID_APPWIDGET_ID&&widget!=onlyId)continue;
    int mode=resolve(c,widget,entry.getValue());
    boolean mini=mode==SizePolicy.MINI;
    String key=widget+"/";
@@ -175,9 +185,7 @@ public class Widget extends AppWidgetProvider {
      v.setViewVisibility(symbols[i],android.view.View.VISIBLE);
      v.setImageViewBitmap(symbols[i],android.graphics.BitmapFactory.decodeResource(c.getResources(),glyphs[light?1:0][i]));
      if(mode==SizePolicy.TIMES){
-      boolean sky=motion&&phase==i;
-
-      v.setImageViewResource(tiny[i],sky?skies[i]:0);
+      sky(c,v,tiny[i],mode,motion&&phase==i?i:-1);
      }
      v.setTextViewText(ids[i],times==null?"--:--":clock(times[i]));
      int mark=i==highlight?R.drawable.lens:0;
@@ -187,8 +195,8 @@ public class Widget extends AppWidgetProvider {
     }
    }
    if(mode!=SizePolicy.TIMES){
-    v.setImageViewResource(R.id.skyBase,phase<0?R.drawable.glyph0:stills[phase]);
-    v.setImageViewResource(R.id.skyArt,phase>=0&&motion?skies[phase]:0);
+    v.setImageViewResource(R.id.skyBase,phase<0?R.drawable.glyph0:motion?0:stills[phase]);
+    sky(c,v,R.id.skyArt,mode,motion?phase:-1);
     v.setImageViewResource(R.id.skyExit,change.swap?exits[change.outgoing]:0);
     v.setTextViewText(R.id.title,heading);
     v.setTextViewText(R.id.hour,hour);
@@ -245,7 +253,16 @@ public class Widget extends AppWidgetProvider {
   if(!hasWidgets(c))return;
   boolean lookup=!wallpaper&&allowed(c,ACCESS_BACKGROUND_LOCATION)&&Lookup.needed(c);
   boolean background=AutoBlur.enabled(c)&&AutoBlur.granted();
-  if(!lookup&&!background)return;
+  if(!lookup&&!background){
+   long left=transitionUntil-android.os.SystemClock.uptimeMillis();
+   if(left>0){
+    PendingResult fade=goAsync();
+    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{
+     try{draw(c);}finally{fade.finish();}
+    },left);
+   }
+   return;
+  }
   PendingResult pending=goAsync();
   int[] remaining={(lookup?1:0)+(background?1:0)};
   Runnable done=()->{

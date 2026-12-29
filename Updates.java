@@ -36,12 +36,12 @@ final class Updates {
  }
  Updates(Main a,LinearLayout box){
   screen=a;
-  a.note(box,"Update aplikasi  ·  v"+installed(a),19);
+  Main.note(box,"Versi terpasang "+installed(a),15);
   label=new TextView(a);
-  label.setTextColor(0xff12635c);
+  label.setTextColor(SettingsUi.accent(a));
   box.addView(label);
   action=new Button(a);
-  action.setAllCaps(false);
+  SettingsUi.button(action,true);
   action.setOnClickListener(v->{
    if(!ready(a).isEmpty()){install();return;}
    action.setEnabled(false);
@@ -50,14 +50,14 @@ final class Updates {
    worker.submit(()->check(c));
   });
   box.addView(action);
-  CheckBox auto=new CheckBox(a);
-  auto.setText("Cek dan unduh otomatis tiap ±12 jam (Wi-Fi atau data seluler)");
+  Switch auto=SettingsUi.toggle(a,"Unduh otomatis");
   auto.setChecked(enabled(a));
   auto.setOnCheckedChangeListener((v,on)->{
    prefs(a).edit().putBoolean("auto",on).apply();
    UpdateJob.configure(a,on);
   });
   box.addView(auto);
+  Main.note(box,"Cek setiap ±12 jam melalui Wi-Fi atau data seluler.",14);
   UpdateJob.configure(a,enabled(a));
   if(android.os.Build.VERSION.SDK_INT>=33&&!Widget.allowed(a,android.Manifest.permission.POST_NOTIFICATIONS))
    a.add(box,"Izinkan notifikasi update",()->a.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42));

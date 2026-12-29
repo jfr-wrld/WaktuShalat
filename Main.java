@@ -13,39 +13,48 @@ public class Main extends Activity {
  Updates updates;
  WidgetPicker picker;
  boolean needsAlarm;
- TextView status,glassStatus;
+ TextView status,glassStatus,nextPrayer;
  CancellationSignal signal;
  void add(LinearLayout box,String text, Runnable action){
   Button b=new Button(this);
-  b.setAllCaps(false);
+  SettingsUi.button(b,false);
   b.setText(text);
   b.setOnClickListener(view->action.run());
   box.addView(b);
  }
- void note(LinearLayout box,String text,int size){
-  TextView v=new TextView(this);
+ static void note(LinearLayout box,String text,int size){
+  TextView v=new TextView(box.getContext());
   v.setText(text);
   v.setTextSize(size);
-  v.setTextColor(0xff073e40);
-  v.setPadding(0,24,0,24);
+  v.setTextColor(size>=17?SettingsUi.ink(box.getContext()):SettingsUi.muted(box.getContext()));
+  int space=SettingsUi.dp(box.getContext(),size>=17?10:6);
+  v.setPadding(0,space,0,space);
+  v.setLineSpacing(0,1.12f);
+  if(size>=17)v.setAccessibilityHeading(true);
   box.addView(v);
  }
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
-  ScrollView scroll=new ScrollView(this);
-  scroll.setBackgroundColor(0xfffaf7ef);
-  LinearLayout box=new LinearLayout(this);
-  box.setOrientation(LinearLayout.VERTICAL);
-  int pad=(int)(24*getResources().getDisplayMetrics().density);
-  box.setPadding(pad,3*pad,pad,3*pad);
-  scroll.addView(box);
-  setContentView(scroll);
-  note(box,"Waktu Salat",30);
+  LinearLayout root=SettingsUi.page(this);
+  note(root,"Waktu Salat",29);
+  nextPrayer=new TextView(this);
+  nextPrayer.setTextSize(16);
+  nextPrayer.setTextColor(SettingsUi.accent(this));
+  root.addView(nextPrayer);
+  picker=new WidgetPicker(this,root);
+  Switch motion=SettingsUi.toggle(this,"Animasi langit");
+  motion.setChecked(AutoBlur.prefs(this).getBoolean("motion",true));
+  motion.setOnCheckedChangeListener((button,checked)->{
+   AutoBlur.prefs(this).edit().putBoolean("motion",checked).apply();
+   picker.render();
+   showStatus();
+  });
+  root.addView(motion);
+  LinearLayout box=SettingsUi.section(root,"Lokasi dan waktu salat",!Widget.allowed(this,ACCESS_COARSE_LOCATION));
   status=new TextView(this);
-  status.setTextSize(17);
-  status.setTextColor(0xff12635c);
+  status.setTextSize(15);
+  status.setTextColor(SettingsUi.ink(this));
   box.addView(status);
-  picker=new WidgetPicker(this,box);
   needsAlarm=Build.VERSION.SDK_INT>=31&&!getSystemService(AlarmManager.class).canScheduleExactAlarms();
   if(needsAlarm){
    note(box,"Tanpa izin Alarm & pengingat, pergantian waktu salat bisa terlambat saat HP tidur.",14);
@@ -54,28 +63,21 @@ public class Main extends Activity {
     catch(ActivityNotFoundException|SecurityException e){Toast.makeText(this,"Buka Pengaturan → Akses khusus → Alarm & pengingat",Toast.LENGTH_LONG).show();}
    });
   }
-  updates=new Updates(this,box);
-  note(box,"Jadwal dihitung di HP. Nama desa dicari lewat layanan Android yang dapat mengirim lokasi ke penyedia layanan. Posisi terakhir dan nama desa disimpan di HP.",16);
+
+  note(box,"Jadwal dihitung di HP. Untuk mencari nama desa, Android dapat mengirim koordinat ke penyedia lokasi.",14);
   add(box,"Perbarui lokasi",()->{
    if(!Widget.allowed(this,ACCESS_COARSE_LOCATION))requestPermissions(new String[]{ACCESS_COARSE_LOCATION,ACCESS_FINE_LOCATION},1);
    else locate();
   });
-  note(box,"Agar widget mengikuti perjalananmu saat aplikasi ditutup, buka Izin → Lokasi → Izinkan sepanjang waktu. Kamu bisa mencabut izin kapan saja.",16);
+  note(box,"Agar lokasi ikut berubah saat bepergian, pilih Izin → Lokasi → Izinkan sepanjang waktu.",14);
   add(box,"Buka pengaturan izin",()->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
-  CheckBox motion=new CheckBox(this);
-  motion.setText("Animasi langit waktu salat");
-  motion.setChecked(AutoBlur.prefs(this).getBoolean("motion",true));
-  motion.setOnCheckedChangeListener((button,checked)->{
-   AutoBlur.prefs(this).edit().putBoolean("motion",checked).apply();
-   picker.render();
-   showStatus();
-  });
-  box.addView(motion);
+  note(box,"Estimasi Subuh 20°, Isya 18°, Asar Syafi’i, tambahan 2 menit. Gunakan zona waktu otomatis dan cocokkan dengan jadwal masjid.",13);
+  box=SettingsUi.section(root,"Wallpaper dan efek kaca",false);
   glassStatus=new TextView(this);
-  glassStatus.setTextSize(18);
-  glassStatus.setTextColor(0xff073e40);
+  glassStatus.setTextSize(15);
+  glassStatus.setTextColor(SettingsUi.ink(this));
   box.addView(glassStatus);
-  note(box,"Android memberi akses luas ke penyimpanan. Waktu Salat hanya memakai izin ini untuk membaca wallpaper statis layar utama. Salinan kecil yang sudah buram disimpan di HP.",15);
+  note(box,"Android memberi akses luas ke penyimpanan. Waktu Salat hanya memakai izin ini untuk membaca wallpaper statis layar utama. Salinan kecil yang sudah buram disimpan di HP.",14);
   add(box,"Aktifkan Auto Wallpaper Blur",()->{
    AutoBlur.enable(this,true);
    if(AutoBlur.granted())refreshGlass();else openGlassSettings();
@@ -106,7 +108,7 @@ public class Main extends Activity {
    }
   });
   add(box,"Hapus latar buram",()->{AutoBlur.enable(this,false);Backdrop.file(this).delete();showStatus();});
-  note(box,"Estimasi • Subuh 20°, Isya 18°, Asar Syafi’i, tambahan 2 menit. Gunakan zona waktu otomatis. Cocokkan dengan jadwal masjid setempat.",14);
+  updates=new Updates(this,SettingsUi.section(root,"Pembaruan aplikasi",!Updates.ready(this).isEmpty()));
  }
  @Override protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
@@ -156,7 +158,9 @@ public class Main extends Activity {
  }
  void showStatus(){
   glassStatus.setText(AutoBlur.status(this));
-  status.setText(Widget.draw(this)+"\n"+(Widget.allowed(this,ACCESS_BACKGROUND_LOCATION)?"Izin latar belakang aktif":"Izin latar belakang belum aktif"));
+  String[] lines=Widget.draw(this).split("\\n",2);
+  nextPrayer.setText(lines[0]);
+  status.setText((lines.length>1?lines[1]:"")+"\n"+(Widget.allowed(this,ACCESS_BACKGROUND_LOCATION)?"Izin latar belakang aktif":"Izin latar belakang belum aktif"));
  }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
   super.onRequestPermissionsResult(code,permissions,results);

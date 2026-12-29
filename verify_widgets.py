@@ -18,7 +18,9 @@ with ZipFile('out/Waktu.apk') as apk:
             if name!='timetable':
                 assert {'title','hour','skyBase','skyArt','skyExit','blurLeft'} <= ids
                 if name!='mini':assert {'info','timer'} <= ids
-            assert not list(tree.iter('ViewFlipper'))
+            for node in tree.iter():
+                tag=node.get(ns+'id','')
+                if tag=='@+id/skyArt' or tag.startswith('@+id/skyTiny'):assert node.tag=='FrameLayout'
             if name=='timetable':assert {'skyTiny'+str(i) for i in range(5)}<=ids
             if name=='mini':assert not ids.intersection({'date','timer','info','blurRight','blurBottom','p0'})
             if name=='card':assert {'date','blurRight'} <= ids
@@ -56,5 +58,29 @@ with ZipFile("out/Waktu.apk") as apk:
         assert xml.get(ns+"targetCellHeight")==str(h)
         assert xml.get(ns+"initialLayout")=="@layout/"+layout
         assert xml.get(ns+"resizeMode")=="horizontal|vertical"
-assert ET.parse(folder/"xml/widget.xml").getroot().get(ns+"widgetFeatures")=="hide_from_picker"
-print("Five independent widget sizes and legacy entry verified")
+editor=manifest.find("./application/activity[@"+ns+"name='.EditWidget']")
+assert editor is not None and editor.get(ns+'exported')=='true'
+assert editor.find('intent-filter/action').get(ns+'name')=='android.appwidget.action.APPWIDGET_CONFIGURE'
+for receiver in receivers.values():
+    path=receiver.find("meta-data").get(ns+"resource")[1:]+".xml"
+    provider=ET.parse(folder/path).getroot()
+    assert provider.get(ns+'configure')=='id.waktu.lokal.EditWidget'
+    features=set(provider.get(ns+'widgetFeatures').split('|'))
+    assert {'reconfigurable','configuration_optional'}<=features
+    assert ('hide_from_picker' in features)==(path=='xml/widget.xml')
+assert len(receivers)==6
+print("All five widgets and the legacy provider support optional configuration and editing")
+
+with ZipFile("out/Waktu.apk") as apk:
+    for phase in range(5):
+        for kind in ['small','wide']:
+            path=f'layout/play_{kind}_{phase}.xml'
+            assert 'res/'+path in apk.namelist()
+            player=ET.parse(folder/path).getroot()
+            assert player.tag=='ViewFlipper' and player.get(ns+'autoStart')=='true'
+            assert int(player.get(ns+'flipInterval'))*len(player)==12000
+            for i,frame in enumerate(player):
+                assert frame.get(ns+'src')==f'@drawable/frame_{phase}_{i}'
+            images={apk.read(f'res/drawable-nodpi-v4/frame_{phase}_{i}.webp') for i in range(48)}
+            assert len(images)==48
+print("10 launcher players, each with 48 unique frames over 12 seconds")

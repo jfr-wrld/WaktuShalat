@@ -7,3 +7,4 @@ node glass.cjs
 node art/encode.cjs
 node art/dissolve.cjs
 node art/highlight.cjs
+node frames.cjs

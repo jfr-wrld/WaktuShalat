@@ -23,6 +23,20 @@ for theme,(ink,shadow) in palette.items():
         target = ("light_" if theme=="light" else "")+name
         ET.SubElement(resources,"item",type="drawable",name="auto_"+name).text="@drawable/"+target
     ET.ElementTree(resources).write(folder/"appearance.xml")
+# Frame playback hosted by the launcher, without app-side frame alarms.
+for direction,start,end in [('in',0,1),('out',1,0)]:
+    fade=ET.Element('alpha',{ns+'fromAlpha':str(start),ns+'toAlpha':str(end),
+        ns+'duration':'240',ns+'interpolator':'@android:anim/linear_interpolator'})
+    ET.ElementTree(fade).write(out/'anim'/('frame_'+direction+'.xml'))
+match={ns+'layout_width':'match_parent', ns+'layout_height':'match_parent'}
+for phase in range(5):
+    for scale,kind in [('fitXY','wide'),('fitCenter','small')]:
+        flip=ET.Element('ViewFlipper',{**match,ns+'autoStart':'true',ns+'flipInterval':'250',
+          ns+'animateFirstView':'false',ns+'inAnimation':'@anim/frame_in',ns+'outAnimation':'@anim/frame_out'})
+        for i in range(48):
+            ET.SubElement(flip,'ImageView',{**match,ns+'scaleType':scale,
+             ns+'src':f'@drawable/frame_{phase}_{i}',ns+'importantForAccessibility':'no'})
+        ET.ElementTree(flip).write(out/'layout'/f'play_{kind}_{phase}.xml')
 for layout in Path("res/layout").glob("*.xml"):
     for mode in ["auto","light","dark"]:
         tree = ET.parse(layout)
@@ -33,6 +47,10 @@ for layout in Path("res/layout").glob("*.xml"):
                     base=ET.Element("ImageView",dict(item.attrib))
                     base.set(ns+"id","@+id/skyBase")
                     parent.insert(list(parent).index(item),base)
+                ident=item.get(ns+'id','')
+                if ident=='@+id/skyArt' or ident.startswith('@+id/skyTiny'):
+                    item.tag='FrameLayout'
+                    item.attrib.pop(ns+'scaleType',None)
                 src=item.get(ns+"src","")
                 if src.startswith("@drawable/glyph"):
                     item.set(ns+"id","@+id/symbol"+src[-1])

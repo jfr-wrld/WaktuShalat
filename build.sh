@@ -6,6 +6,7 @@ sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 export PATH="$JAVA_HOME/bin:$sdk/build-tools/36.0.0:$PATH"
 jar="$sdk/platforms/android-37.0/android.jar"
 mkdir -p out/{gen,classes} .local
+if [ ! -f res/drawable-nodpi/frame_4_47.webp ]; then node frames.cjs; fi
 python3 themes.py
 aapt2 compile --dir out/widget-res -o out/res.zip
 aapt2 link -I "$jar" --manifest AndroidManifest.xml --java out/gen -o out/base.apk out/res.zip
