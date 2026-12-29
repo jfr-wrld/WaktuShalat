@@ -94,7 +94,7 @@ final class WidgetPicker {
   if(!editing&&keys.size()>1){
    java.util.List<String> labels=new java.util.ArrayList<>();
    labels.add("Pilih widget untuk diubah");
-   for(int id:keys)labels.add("Widget #"+id+" · "+(installed.get(id)<0?"Lama":sizes[installed.get(id)])+" awal");
+   for(int id:keys)labels.add("Widget #"+id+" · "+(installed.get(id)<0?"Standar":sizes[installed.get(id)])+" awal");
    selector.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,labels){
     @Override public View getView(int pos,View recycled,ViewGroup group){
      TextView label=(TextView)super.getView(pos,recycled,group);
@@ -132,6 +132,14 @@ final class WidgetPicker {
   SettingsUi.button(pin,installed.isEmpty());
   pin.setOnClickListener(view->install());
   if(!editing)parent.addView(pin,parent.indexOfChild(feedback)+1);
+  if(!editing){
+   Button standard=new Button(a);
+   SettingsUi.button(standard,false);
+   standard.setText("Pasang Waktu Salat Standar");
+   standard.setOnClickListener(view->pinProvider(-1));
+   parent.addView(standard);
+   Main.note(parent,"Jika daftar widget kosong, coba versi Standar 4 × 2. Ketuk widget sekali untuk mengedit.",14);
+  }
   explain();
   if(!editing&&keys.size()>1)selector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
    public void onNothingSelected(AdapterView<?> view){}
@@ -165,10 +173,14 @@ final class WidgetPicker {
    ((Main)a).showStatus();
   });
  }
- private void install(){
+ private void install(){pinProvider(mode);}
+ private void pinProvider(int kind){
   AppWidgetManager m=AppWidgetManager.getInstance(activity);
-  if(!m.isRequestPinAppWidgetSupported()||!m.requestPinAppWidget(Widget.provider(activity,mode),null,null))
-   Toast.makeText(activity,"Tekan lama layar utama → Widget → Waktu Salat "+names[mode]+" ("+sizes[mode]+")",Toast.LENGTH_LONG).show();
+  String name=kind<0?"Standar":names[kind];
+  try{
+   if(m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(Widget.provider(activity,kind),null,null))return;
+  }catch(IllegalStateException|SecurityException ignored){}
+  Toast.makeText(activity,"Launcher tidak menerima pemasangan langsung. Cari Waktu Salat "+name+" di daftar widget.",Toast.LENGTH_LONG).show();
  }
  private RadioGroup buttons(LinearLayout parent,String[] labels,int selected){
   RadioGroup group=new RadioGroup(activity);

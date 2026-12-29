@@ -64,12 +64,17 @@ assert editor.find('intent-filter/action').get(ns+'name')=='android.appwidget.ac
 for receiver in receivers.values():
     path=receiver.find("meta-data").get(ns+"resource")[1:]+".xml"
     provider=ET.parse(folder/path).getroot()
+    assert provider.get(ns+'previewImage')=='@drawable/glyph2'
+    assert 'hide_from_picker' not in provider.get(ns+'widgetFeatures','')
+    if path=='xml/widget.xml':
+        assert provider.get(ns+'configure') is None
+        continue
     assert provider.get(ns+'configure')=='id.waktu.lokal.EditWidget'
     features=set(provider.get(ns+'widgetFeatures').split('|'))
     assert {'reconfigurable','configuration_optional'}<=features
-    assert ('hide_from_picker' in features)==(path=='xml/widget.xml')
+
 assert len(receivers)==6
-print("All five widgets and the legacy provider support optional configuration and editing")
+print("Five editable providers and one visible standard provider verified")
 
 with ZipFile("out/Waktu.apk") as apk:
     for phase in range(5):

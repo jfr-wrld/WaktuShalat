@@ -208,7 +208,7 @@ public class Widget extends AppWidgetProvider {
     v.setViewVisibility(R.id.timer,timerBase>=0?android.view.View.VISIBLE:android.view.View.GONE);
    }
    if(mode==SizePolicy.FULL)v.setTextViewText(R.id.date,calendar);
-   v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,widget,new Intent(c,Main.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widget),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+   v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,widget,new Intent(c,EditWidget.class).setAction("id.waktu.EDIT").putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widget),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
    manager.updateAppWidget(widget,v);
    if(change.swap||change.fade)transitionUntil=android.os.SystemClock.uptimeMillis()+PhaseChange.DURATION_MS+100;
    history.edit().putInt(key+"layout",layout).putInt(key+"phase",phase)

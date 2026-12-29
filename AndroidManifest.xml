@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.waktu.lokal" android:versionCode="17" android:versionName="1.9.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.waktu.lokal" android:versionCode="18" android:versionName="1.9.4">
 <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
 <uses-permission android:name="android.permission.INTERNET"/>
@@ -18,7 +18,7 @@
  <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
 </activity>
 <activity android:name=".Main" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
-<receiver android:name=".Widget" android:label="Waktu Salat (lama)" android:exported="false">
+<receiver android:name=".Widget" android:label="Waktu Salat Standar" android:exported="false">
 <intent-filter>
 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
 <action android:name="android.intent.action.BOOT_COMPLETED"/>

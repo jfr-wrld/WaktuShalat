@@ -25,6 +25,14 @@ public final class EditWidget extends Activity {
   cancel.setText("Batal");
   cancel.setOnClickListener(view->finish());
   box.addView(cancel);
+  Button settings=new Button(this);
+  SettingsUi.button(settings,false);
+  settings.setText("Buka pengaturan Waktu Salat");
+  settings.setOnClickListener(v->{
+   startActivity(new Intent(this,Main.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id));
+   finish();
+  });
+  box.addView(settings);
  }
  private Intent result(){
   return new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
